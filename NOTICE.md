@@ -1,6 +1,19 @@
-# Notices
+# PhoneDive — Copyright, License & Notices
 
-PhoneDive's code was written for this project. Two open-source projects shaped its design:
+**PhoneDive**
+Copyright (C) 2026 **Omar Altamimi (عمر التميمي)** — [omartamimi.com](https://omartamimi.com) · [@omartamimi.ai](https://instagram.com/omartamimi.ai)
+Official Repository: [https://github.com/tamtom/phonedive](https://github.com/tamtom/phonedive)
+
+PhoneDive is licensed under the **GNU General Public License v3.0 (GPL-3.0)** with **Section 7(b) Attribution Terms** (see [LICENSE](LICENSE)). Anyone using, modifying, or redistributing this code or compiled builds **must**:
+1. Credit **Omar Altamimi** ([omartamimi.com](https://omartamimi.com)) and link to **[https://github.com/tamtom/phonedive](https://github.com/tamtom/phonedive)**.
+2. Keep the in-app **About** screen attribution intact in any redistributed app build.
+3. Release any distributed derivative works under **GNU GPLv3** with complete corresponding source code.
+
+---
+
+## Upstream & Third-Party Notices
+
+PhoneDive's code was written for this project. Open-source projects that shaped its design:
 
 - [Freefall](https://github.com/walidboulanouar/freefall) (MIT): the line-command grammar that runs each line as it streams, instant commands that need no model, and the 0–1000 coordinate grid for DeepSeek.
 - [Joyride](https://github.com/fundotinc/joyride) (MIT): an Android accessibility service that drives the phone for a voice agent.

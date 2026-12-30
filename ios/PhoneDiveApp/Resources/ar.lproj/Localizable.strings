@@ -615,3 +615,18 @@
 "setup.finish.title" = "وصّل هذا الآيفون";
 "setup.finish.detail" = "الآيفون مقترن. بقيت خطوة واحدة.";
 "setup.finish.button" = "متابعة";
+
+"section.about" = "عن التطبيق";
+"about.screen_title" = "عن PhoneDive";
+"about.row_sub" = "عمر التميمي · omartamimi.com";
+"about.creator_line" = "تطوير عمر التميمي (@omartamimi.ai)";
+"about.bio" = "مساعد ذكاء اصطناعي مجاني ومفتوح المصدر يشوف شاشتك ويتحكم بموبايلك بالصوت أو الكتابة — من تطوير عمر التميمي.";
+"about.version_fmt" = "الإصدار %@";
+"about.links_title" = "الروابط الرسمية";
+"about.website" = "الموقع الرسمي";
+"about.guide" = "دليل التثبيت";
+"about.github" = "GitHub (الكود المصدري)";
+"about.instagram" = "إنستغرام";
+"about.license_title" = "الترخيص مفتوح المصدر (GNU GPLv3)";
+"about.license_body" = "جميع الحقوق محفوظة © 2026 عمر التميمي. مرخّص بموجب GNU GPLv3 مع شروط الإسناد في القسم 7(b). أي جهة تستخدم أو تعدّل أو تعيد توزيع هذا الكود أو التطبيق ملزمة بذكر عمر التميمي (omartamimi.com)، ووضع رابط github.com/tamtom/phonedive، وإبقاء شاشة «عن التطبيق» كما هي، ونشر كود أي نسخة معدّلة تحت GPLv3.";
+"about.view_license" = "عرض الترخيص الكامل";

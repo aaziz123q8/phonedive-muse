@@ -615,3 +615,18 @@
 "setup.finish.title" = "Connect this iPhone";
 "setup.finish.detail" = "Your iPhone is paired. One more step to finish.";
 "setup.finish.button" = "Continue";
+
+"section.about" = "About";
+"about.screen_title" = "About PhoneDive";
+"about.row_sub" = "Omar Altamimi · omartamimi.com";
+"about.creator_line" = "Created by Omar Altamimi (@omartamimi.ai)";
+"about.bio" = "Free, open-source AI assistant that sees and controls your phone by voice or text — built by Omar Altamimi.";
+"about.version_fmt" = "Version %@";
+"about.links_title" = "Official links";
+"about.website" = "Website";
+"about.guide" = "Install Guide";
+"about.github" = "GitHub (Source Code)";
+"about.instagram" = "Instagram";
+"about.license_title" = "Open-Source License (GNU GPLv3)";
+"about.license_body" = "Copyright © 2026 Omar Altamimi. Licensed under GNU GPLv3 with Section 7(b) attribution terms. Anyone using, modifying, or redistributing this code or app must credit Omar Altamimi (omartamimi.com), link to github.com/tamtom/phonedive, keep this About screen intact, and share derivative source code under GPLv3.";
+"about.view_license" = "View full license";

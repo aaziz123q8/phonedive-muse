@@ -445,4 +445,21 @@
     <string name="about_openrouter">مئات النماذج بمفتاح واحد.</string>
     <string name="about_claude">يعمل عبر جسر Claude على حاسوبك.</string>
     <string name="sheet_use">استخدم %1$s</string>
+    <string name="section_about">عن التطبيق</string>
+    <string name="about_title">عن PhoneDive</string>
+    <string name="about_row_sub">عمر التميمي · omartamimi.com</string>
+    <string name="about_creator_label">تطوير</string>
+    <string name="about_creator_name">عمر التميمي</string>
+    <string name="about_creator_handle">@omartamimi.ai</string>
+    <string name="about_bio">مساعد ذكاء اصطناعي مجاني ومفتوح المصدر يشوف شاشتك ويتحكم بموبايلك بالصوت أو الكتابة — من تطوير عمر التميمي.</string>
+    <string name="about_version_fmt">الإصدار %1$s</string>
+    <string name="about_links_title">الروابط الرسمية</string>
+    <string name="about_website">الموقع الرسمي</string>
+    <string name="about_guide">دليل التثبيت</string>
+    <string name="about_github">GitHub (الكود المصدري)</string>
+    <string name="about_instagram">إنستغرام</string>
+    <string name="about_license_title">الترخيص مفتوح المصدر (GNU GPLv3)</string>
+    <string name="about_license_body">جميع الحقوق محفوظة © 2026 عمر التميمي. مرخّص بموجب GNU GPLv3 مع شروط الإسناد في القسم 7(b). أي جهة تستخدم أو تعدّل أو تعيد توزيع هذا الكود أو التطبيق ملزمة بذكر عمر التميمي (omartamimi.com)، ووضع رابط github.com/tamtom/phonedive، وإبقاء شاشة «عن التطبيق» كما هي، ونشر كود أي نسخة معدّلة تحت GPLv3.</string>
+    <string name="about_view_license">عرض الترخيص الكامل</string>
+    <string name="about_back">رجوع</string>
 </resources>
