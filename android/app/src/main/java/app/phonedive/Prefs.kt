@@ -121,7 +121,14 @@ class Prefs(context: Context) {
     /** Silence that ends an utterance, in milliseconds. Used by the Gemini speech-to-text. */
     var pauseMs: Int get() = int("pause_ms", 800); set(v) = put("pause_ms", v.coerceIn(400, 5000))
 
-    // ---- Natural Voice Output (TTS) ----
+    /** Optional custom wake phrase; empty or "Hey Jarvis" uses the bundled offline ONNX model. */
+    var customWakeWord: String
+        get() = str("custom_wake_word", "").trim()
+        set(v) = put("custom_wake_word", v.trim().take(60))
+    val effectiveWakeWord: String get() = WakeWordMatcher.effectivePhrase(customWakeWord)
+    val usesCustomWakeWord: Boolean get() = WakeWordMatcher.isCustom(customWakeWord)
+
+    // ---- Natural Voice Output (TTS) & Output Display ----
     // "off" (quiet, text card only) | "gemini_tts" (free Gemini neural Arabic+English) | "system" (Android / Sherpa-ONNX engine)
     var ttsMode: String get() = str("tts_mode", if (bool("speak_replies", false)) "system" else "off"); set(v) {
         put("tts_mode", v)
@@ -132,6 +139,14 @@ class Prefs(context: Context) {
     }
     /** Optional explicit Android TTS engine package (e.g. Sherpa-ONNX Jordanian ar_JO-kareem engine). */
     var ttsEnginePkg: String get() = str("tts_engine_pkg", ""); set(v) = put("tts_engine_pkg", v)
+    /** Master switch to silence all automatic AI voice output (TTS, cues, and Live AI audio). */
+    var muteAiVoice: Boolean get() = bool("mute_ai_voice", false); set(v) = put("mute_ai_voice", v)
+    /** How assistant answers are displayed: "bubble" (default) | "notification" | "both" | "none". */
+    var outputDisplay: String
+        get() = OutputDisplay.normalize(sp.getString("output_display", OutputDisplay.BUBBLE))
+        set(v) = put("output_display", OutputDisplay.normalize(v))
+    /** Experimental: persist short-term conversation context locally for 24 hours across sessions (default OFF). */
+    var memory24hEnabled: Boolean get() = bool("memory_24h_enabled", false); set(v) = put("memory_24h_enabled", v)
 
     // ---- Vision & Capabilities ----
     /** auto (smart 960px + SoM when tree is sparse/stuck), always, or never. */

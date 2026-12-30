@@ -347,6 +347,7 @@ class SkydiveClient(
             .setUseHardwareNoiseSuppressor(true)
             .setSamplesReadyCallback { if (SkydiveQuiet.isLoud(it.data)) heardAtSec = nowSec() }
             .createAudioDeviceModule()
+        adm.setSpeakerMute(svc.prefs.muteAiVoice)
         audioDeviceModule = adm
 
         val projectionGrant = svc.pendingProjectionIntent?.also { svc.pendingProjectionIntent = null }
@@ -397,12 +398,17 @@ class SkydiveClient(
                 override fun onRemoveStream(s: MediaStream) {}
                 override fun onDataChannel(dc: DataChannel) {}
                 override fun onRenegotiationNeeded() {}
-                override fun onAddTrack(r: RtpReceiver, s: Array<out MediaStream>) {}
+                override fun onAddTrack(r: RtpReceiver, s: Array<out MediaStream>) {
+                    if (svc.prefs.muteAiVoice) {
+                        (r.track() as? AudioTrack)?.setEnabled(false)
+                    }
+                }
             },
         ) ?: throw SkydiveAuthException("WebRTC couldn't start.")
         peerConnection = pc
         // Start with hardware audio recording OFF (Joyride SkydivePeer pattern) so Type-Only / pre-muted sessions never record mic!
         pc.setAudioRecording(false)
+        pc.setAudioPlayout(!svc.prefs.muteAiVoice)
 
         val aSource = f.createAudioSource(MediaConstraints())
         val aTrack = f.createAudioTrack("mic", aSource).apply { setEnabled(false) }
@@ -480,7 +486,7 @@ class SkydiveClient(
             width = targetW,
             height = targetH,
             earlier = earlier,
-            aloud = svc.prefs.ttsMode != "off",
+            aloud = !svc.prefs.muteAiVoice && svc.prefs.ttsMode != "off",
             languageMode = svc.prefs.languageMode,
         )
         setRemoteSdp(pc, SessionDescription(SessionDescription.Type.ANSWER, answerSdp))
@@ -1006,7 +1012,7 @@ class SkydiveClient(
                         val combined = fragments.joinToString("\n").take(2048)
                         lastAnswer = combined
                         onAgentTranscript(combined)
-                        if (svc.prefs.ttsMode != "off") {
+                        if (!svc.prefs.muteAiVoice && svc.prefs.ttsMode != "off") {
                             ttsJob?.cancel()
                             ttsJob = scope.launch {
                                 delay(380)

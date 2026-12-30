@@ -1,11 +1,18 @@
 package app.phonedive
 
+import android.Manifest
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import androidx.core.app.NotificationCompat
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -19,6 +26,7 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -87,6 +95,9 @@ class Overlay(private val svc: AgentService) {
     private var answerCard: View? = null
     private var commandBar: View? = null
     private var endPill: View? = null
+    private var lastReplyNotifText: String = ""
+    private var lastReplyNotifAtMs: Long = 0L
+    private var pendingReplyNotif: Runnable? = null
 
     fun show() {
         if (shown) return
@@ -132,6 +143,8 @@ class Overlay(private val svc: AgentService) {
         hideConfirm()
         hideAnswer()
         hideCommandBar()
+        pendingReplyNotif?.let { main.removeCallbacks(it) }
+        pendingReplyNotif = null
         canvasView.reset()
     }
 
@@ -182,6 +195,14 @@ class Overlay(private val svc: AgentService) {
 
     @SuppressLint("ClickableViewAccessibility")
     fun showAnswer(text: String, anchorBounds: Rect? = null, onFollowUp: (String) -> Unit) = main.post {
+        val displayMode = svc.prefs.outputDisplay
+        if (OutputDisplay.showsNotification(displayMode)) {
+            postReplyNotification(text)
+        }
+        if (!OutputDisplay.showsBubble(displayMode)) {
+            hideAnswerNow()
+            return@post
+        }
         hideAnswerNow()
         val uiRes = Strings.of(svc, svc.prefs)
         val uiRtl = Strings.isRtl(svc.prefs.appLanguage)
@@ -317,6 +338,73 @@ class Overlay(private val svc: AgentService) {
         answerCard = null
     }
 
+    private fun postReplyNotification(text: String) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        if (Build.VERSION.SDK_INT >= 33 &&
+            svc.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            L.w(AgentService.TAG, "reply notification skipped: POST_NOTIFICATIONS not granted")
+            return
+        }
+        val now = SystemClock.uptimeMillis()
+        val isStreamingContinuation = lastReplyNotifText.isNotEmpty() &&
+            now - lastReplyNotifAtMs < 2500L &&
+            (clean.startsWith(lastReplyNotifText) || lastReplyNotifText.startsWith(clean))
+        pendingReplyNotif?.let { main.removeCallbacks(it) }
+        pendingReplyNotif = null
+
+        val delayMs = if (isStreamingContinuation) {
+            (REPLY_NOTIF_THROTTLE_MS - (now - lastReplyNotifAtMs)).coerceAtLeast(0L)
+        } else 0L
+
+        val postNow = Runnable {
+            pendingReplyNotif = null
+            val uiRes = Strings.of(svc, svc.prefs)
+            val nm = svc.getSystemService(NotificationManager::class.java) ?: return@Runnable
+            nm.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_REPLIES,
+                    uiRes.getString(R.string.notif_channel_replies),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                )
+            )
+            val openIntent = Intent(svc, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            val openPending = PendingIntent.getActivity(
+                svc, REPLY_NOTIF_OPEN_REQ, openIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val copyIntent = Intent(svc, ReplyActionReceiver::class.java)
+                .setAction(ReplyActionReceiver.ACTION_COPY_REPLY)
+                .putExtra(ReplyActionReceiver.EXTRA_TEXT, clean)
+            val copyPending = PendingIntent.getBroadcast(
+                svc, REPLY_NOTIF_COPY_REQ, copyIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val notif = NotificationCompat.Builder(svc, CHANNEL_REPLIES)
+                .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                .setContentTitle(uiRes.getString(R.string.notif_reply_title))
+                .setContentText(clean)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(clean))
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(isStreamingContinuation)
+                .setSilent(svc.prefs.muteAiVoice)
+                .setContentIntent(openPending)
+                .addAction(0, uiRes.getString(R.string.btn_copy), copyPending)
+                .build()
+            runCatching { nm.notify(REPLY_NOTIF_ID, notif) }
+            lastReplyNotifText = clean
+            lastReplyNotifAtMs = SystemClock.uptimeMillis()
+        }
+        if (delayMs > 0L) {
+            pendingReplyNotif = postNow
+            main.postDelayed(postNow, delayMs)
+        } else {
+            postNow.run()
+        }
+    }
+
     fun hideAnswer() = main.post { hideAnswerNow() }
 
     /** The card takes the focus from the app below it. Returns true when a card was open. */
@@ -374,7 +462,11 @@ class Overlay(private val svc: AgentService) {
                     hideCommandBarNow()
                     agentText(when (id) {
                         "smart" -> uiRes.getString(R.string.overlay_mode_smart)
-                        "wake" -> uiRes.getString(R.string.overlay_mode_wake)
+                        "wake" -> if (svc.prefs.usesCustomWakeWord) {
+                            uiRes.getString(R.string.overlay_mode_wake_custom_fmt, svc.prefs.effectiveWakeWord)
+                        } else {
+                            uiRes.getString(R.string.overlay_mode_wake)
+                        }
                         "live" -> uiRes.getString(R.string.overlay_mode_live)
                         else -> uiRes.getString(R.string.overlay_mode_type)
                     }, 1600)
@@ -383,7 +475,9 @@ class Overlay(private val svc: AgentService) {
         }
         modes.addView(modeChip("smart", uiRes.getString(R.string.overlay_chip_smart)))
         modes.addView(View(svc), LinearLayout.LayoutParams(dp(5f).toInt(), 1))
-        modes.addView(modeChip("wake", uiRes.getString(R.string.overlay_chip_wake)))
+        val wakeChipLabel = if (svc.prefs.usesCustomWakeWord) uiRes.getString(R.string.overlay_chip_wake_custom)
+            else uiRes.getString(R.string.overlay_chip_wake)
+        modes.addView(modeChip("wake", wakeChipLabel))
         modes.addView(View(svc), LinearLayout.LayoutParams(dp(5f).toInt(), 1))
         modes.addView(modeChip("live", uiRes.getString(R.string.overlay_chip_live)))
         modes.addView(View(svc), LinearLayout.LayoutParams(dp(5f).toInt(), 1))
@@ -604,7 +698,10 @@ class Overlay(private val svc: AgentService) {
     fun arrow(x1: Float, y1: Float, x2: Float, y2: Float, label: String?) = main.post { canvasView.arrow(x1, y1, x2, y2, label) }
     fun inkStroke(colorName: String, widthDp: Float, pts: FloatArray) = main.post { canvasView.ink(colorName, widthDp, pts) }
     fun clearMarks() = main.post { canvasView.clearMarks() }
-    fun userText(text: String) = main.post { canvasView.bubble(text, user = true, holdMs = 3600) }
+    fun userText(text: String) = main.post {
+        if (OutputDisplay.isSilentUi(svc.prefs.outputDisplay)) return@post
+        canvasView.bubble(text, user = true, holdMs = 3600)
+    }
     fun agentText(text: String, holdMs: Long = 5500) = main.post { canvasView.bubble(text, user = false, holdMs = holdMs) }
 
     // ---- Full-Screen Skydive Canvas (Expressive Pointer, Boxes, Arrows, Vector Ink, Status Capsule) ----
@@ -1192,5 +1289,10 @@ class Overlay(private val svc: AgentService) {
         const val CURSOR_TIP_X = 0.0436f
         const val CURSOR_TIP_Y = 0.0489f
         const val CURSOR_IDLE_MS = 4500L
+        const val CHANNEL_REPLIES = "replies"
+        const val REPLY_NOTIF_ID = 42
+        const val REPLY_NOTIF_OPEN_REQ = 420
+        const val REPLY_NOTIF_COPY_REQ = 421
+        const val REPLY_NOTIF_THROTTLE_MS = 350L
     }
 }

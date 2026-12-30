@@ -117,6 +117,12 @@ class MainActivity : Activity() {
     private lateinit var providerConfig: LinearLayout
     private lateinit var micBar: LinearLayout
     private lateinit var micHint: TextView
+    private lateinit var wakeWordBox: LinearLayout
+    private lateinit var wakeWordInput: EditText
+    private lateinit var wakeWordResetBtn: TextView
+    private lateinit var outputBar: LinearLayout
+    private lateinit var outputHint: TextView
+    private lateinit var muteAiVoiceSwitch: Switch
     private lateinit var busyBar: LinearLayout
     private lateinit var busyHint: TextView
     private lateinit var langBar: LinearLayout
@@ -125,6 +131,7 @@ class MainActivity : Activity() {
     private lateinit var pauseHint: TextView
     private lateinit var ttsBar: LinearLayout
     private lateinit var ttsExtra: LinearLayout
+    private lateinit var memory24hRow: LinearLayout
     private lateinit var macrosContainer: LinearLayout
     private lateinit var notesContainer: LinearLayout
     private lateinit var advancedBody: LinearLayout
@@ -432,7 +439,65 @@ class MainActivity : Activity() {
         micBar = segmentedContainer()
         voiceCard.addView(micBar, lp(bottom = 6))
         micHint = mutedText("")
-        voiceCard.addView(micHint, lp(bottom = 14))
+        voiceCard.addView(micHint, lp(bottom = 10))
+
+        wakeWordBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        wakeWordBox.addView(rowLabel(getString(R.string.label_custom_wake_word)), lp(bottom = 6))
+        wakeWordInput = cleanInput(getString(R.string.hint_custom_wake_word), prefs.customWakeWord)
+        val wakeRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val wakeSaveBtn = TextView(this).apply {
+            text = getString(R.string.btn_save)
+            textSize = 13f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
+            background = rounded(accentBlue, 12f)
+            setOnClickListener {
+                prefs.customWakeWord = wakeWordInput.text.toString().trim()
+                wakeWordInput.setText(prefs.customWakeWord)
+                AgentService.instance?.applySettings()
+                Toast.makeText(
+                    this@MainActivity,
+                    getString(R.string.toast_wake_word_saved_fmt, prefs.effectiveWakeWord),
+                    Toast.LENGTH_SHORT
+                ).show()
+                refresh()
+            }
+        }
+        wakeWordResetBtn = TextView(this).apply {
+            text = getString(R.string.btn_reset)
+            textSize = 12.5f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(textMuted)
+            setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
+            background = rounded(bgField, 12f, strokeSubtle)
+            setOnClickListener {
+                prefs.customWakeWord = ""
+                wakeWordInput.setText("")
+                AgentService.instance?.applySettings()
+                Toast.makeText(this@MainActivity, getString(R.string.toast_wake_word_reset), Toast.LENGTH_SHORT).show()
+                refresh()
+            }
+        }
+        wakeWordInput.imeOptions = EditorInfo.IME_ACTION_DONE
+        wakeWordInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_GO) {
+                wakeSaveBtn.performClick(); true
+            } else false
+        }
+        wakeRow.addView(wakeWordInput, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6f) })
+        wakeRow.addView(wakeSaveBtn)
+        wakeRow.addView(wakeWordResetBtn, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6f) })
+        wakeWordBox.addView(wakeRow, lp(bottom = 4))
+        wakeWordBox.addView(mutedText(getString(R.string.hint_custom_wake_word_desc)), lp(bottom = 12))
+        voiceCard.addView(wakeWordBox)
+
         voiceCard.addView(rowLabel(getString(R.string.busy_label)), lp(bottom = 6))
         busyBar = segmentedContainer()
         voiceCard.addView(busyBar, lp(bottom = 6))
@@ -450,6 +515,22 @@ class MainActivity : Activity() {
         voiceCard.addView(pauseBar, lp(bottom = 6))
         pauseHint = mutedText("")
         voiceCard.addView(pauseHint, lp(bottom = 14))
+
+        voiceCard.addView(rowLabel(getString(R.string.label_output_display)), lp(bottom = 6))
+        outputBar = segmentedContainer()
+        voiceCard.addView(outputBar, lp(bottom = 6))
+        outputHint = mutedText("")
+        voiceCard.addView(outputHint, lp(bottom = 14))
+
+        val muteRow = switchRow(getString(R.string.switch_mute_ai_voice), prefs.muteAiVoice) {
+            if (prefs.muteAiVoice == it) return@switchRow
+            prefs.muteAiVoice = it
+            AgentService.instance?.applySettings()
+            renderVoiceControls()
+        }
+        muteAiVoiceSwitch = muteRow.getChildAt(1) as Switch
+        voiceCard.addView(muteRow)
+        voiceCard.addView(mutedText(getString(R.string.hint_mute_ai_voice)), lp(bottom = 10))
 
         voiceCard.addView(rowLabel(getString(R.string.label_spoken_replies)), lp(bottom = 6))
         ttsBar = segmentedContainer()
@@ -587,6 +668,49 @@ class MainActivity : Activity() {
         advancedBody.addView(noteCard)
 
         settingsPage.addView(advancedBody)
+
+        // ---- Section 5: Experimental (opt-in, off by default) ----
+        settingsPage.addView(sectionLabel(getString(R.string.section_experimental)), lp(top = 18, bottom = 8))
+        val expCard = card()
+        val expHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(2f), dp(6f), dp(2f), dp(4f))
+        }
+        val expTitleBox = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        expTitleBox.addView(TextView(this).apply {
+            text = getString(R.string.switch_memory_24h)
+            textSize = 14f
+            setTextColor(textPrimary)
+        })
+        expTitleBox.addView(TextView(this).apply {
+            text = getString(R.string.badge_experimental)
+            textSize = 10.5f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(accentBlueDeep)
+            setPadding(dp(7f), dp(2f), dp(7f), dp(2f))
+            background = rounded((accentBlue and 0xFFFFFF) or 0x22000000, 999f)
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8f) })
+        expHeader.addView(expTitleBox, LinearLayout.LayoutParams(0, -2, 1f))
+        expHeader.addView(Switch(this).apply {
+            isChecked = prefs.memory24hEnabled
+            setOnCheckedChangeListener { _, on ->
+                prefs.memory24hEnabled = on
+                renderExperimentalMemory()
+            }
+        })
+        expCard.addView(expHeader)
+        expCard.addView(mutedText(getString(R.string.hint_memory_24h)), lp(bottom = 8))
+        memory24hRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        expCard.addView(memory24hRow)
+        settingsPage.addView(expCard)
+
         settingsPage.addView(sectionLabel(getString(R.string.section_about)), lp(top = 18, bottom = 8))
         val aboutRowCard = card().apply {
             setOnClickListener { setAboutVisible(true) }
@@ -1006,6 +1130,7 @@ class MainActivity : Activity() {
         renderVoiceControls()
         renderPermissions()
         renderMemory()
+        renderExperimentalMemory()
     }
 
     private fun renderAppLanguageControls() {
@@ -1515,16 +1640,18 @@ class MainActivity : Activity() {
             clipChildren = false
             clipToPadding = false
         }
+        val wakeTitle = if (prefs.usesCustomWakeWord) prefs.effectiveWakeWord.take(16) else getString(R.string.mic_wake)
+        val wakeAbout = getString(R.string.mic_wake_about_fmt, prefs.effectiveWakeWord)
         val modes = listOf(
-            Triple("live", R.string.mic_live_full, R.string.mic_live_about) to R.drawable.ic_mic,
-            Triple("smart", R.string.mic_smart_name, R.string.mic_smart_about) to R.drawable.ic_tap,
-            Triple("wake", R.string.mic_wake, R.string.mic_wake_about) to R.drawable.ic_wake,
-            Triple("type", R.string.mic_type_full, R.string.mic_type_about) to R.drawable.ic_keyboard,
+            Triple("live", getString(R.string.mic_live_full), getString(R.string.mic_live_about)) to R.drawable.ic_mic,
+            Triple("smart", getString(R.string.mic_smart_name), getString(R.string.mic_smart_about)) to R.drawable.ic_tap,
+            Triple("wake", wakeTitle, wakeAbout) to R.drawable.ic_wake,
+            Triple("type", getString(R.string.mic_type_full), getString(R.string.mic_type_about)) to R.drawable.ic_keyboard,
         )
         val (mode, modeIcon) = modes.firstOrNull { it.first.first == prefs.micMode } ?: modes.first()
-        row.addView(chip(getString(mode.second), modeIcon) { anchor ->
+        row.addView(chip(mode.second, modeIcon) { anchor ->
             showChoices(anchor, modes.map { (m, icon) ->
-                Choice(getString(m.second), getString(m.third), icon, m.first == prefs.micMode) {
+                Choice(m.second, m.third, icon, m.first == prefs.micMode) {
                     prefs.micMode = m.first
                     AgentService.instance?.applySettings()
                     refresh()
@@ -1908,9 +2035,10 @@ class MainActivity : Activity() {
 
     private fun renderVoiceControls() {
         micBar.removeAllViews()
+        val wakeLabel = if (prefs.usesCustomWakeWord) getString(R.string.mic_wake_custom_short) else getString(R.string.mic_wake)
         listOf(
             "smart" to getString(R.string.mic_smart),
-            "wake" to getString(R.string.mic_wake),
+            "wake" to wakeLabel,
             "live" to getString(R.string.mic_live),
             "type" to getString(R.string.mic_type),
         ).forEach { (id, label) ->
@@ -1920,12 +2048,21 @@ class MainActivity : Activity() {
                 refresh()
             })
         }
-        micHint.text = getString(when (prefs.micMode) {
-            "wake" -> R.string.mic_hint_wake
-            "live" -> R.string.mic_hint_live
-            "type" -> R.string.mic_hint_type
-            else -> R.string.mic_hint_smart
-        })
+        micHint.text = when (prefs.micMode) {
+            "wake" -> if (prefs.usesCustomWakeWord) {
+                getString(R.string.mic_hint_wake_custom_fmt, prefs.effectiveWakeWord)
+            } else {
+                getString(R.string.mic_hint_wake)
+            }
+            "live" -> getString(R.string.mic_hint_live)
+            "type" -> getString(R.string.mic_hint_type)
+            else -> getString(R.string.mic_hint_smart)
+        }
+        wakeWordBox.visibility = if (prefs.micMode == "wake") View.VISIBLE else View.GONE
+        wakeWordResetBtn.visibility = if (prefs.usesCustomWakeWord) View.VISIBLE else View.GONE
+        if (!wakeWordInput.hasFocus() && wakeWordInput.text.toString() != prefs.customWakeWord) {
+            wakeWordInput.setText(prefs.customWakeWord)
+        }
 
         busyBar.removeAllViews()
         listOf("steer" to getString(R.string.busy_steer), "queue" to getString(R.string.busy_queue)).forEach { (id, label) ->
@@ -1985,7 +2122,43 @@ class MainActivity : Activity() {
             else -> R.string.pause_hint_gemini
         })
 
+        outputBar.removeAllViews()
+        val curOut = prefs.outputDisplay
+        listOf(
+            OutputDisplay.BUBBLE to getString(R.string.output_bubble),
+            OutputDisplay.NOTIFICATION to getString(R.string.output_notification),
+            OutputDisplay.BOTH to getString(R.string.output_both),
+            OutputDisplay.NONE to getString(R.string.output_none),
+        ).forEach { (id, label) ->
+            outputBar.addView(segmentBtn(label, curOut == id) {
+                prefs.outputDisplay = id
+                AgentService.instance?.applySettings()
+                if (OutputDisplay.showsNotification(id) &&
+                    Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_POST_NOTIF)
+                }
+                renderVoiceControls()
+            })
+        }
+        val missingNotifPerm = OutputDisplay.showsNotification(curOut) &&
+            Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        outputHint.text = getString(when {
+            missingNotifPerm -> R.string.output_hint_notif_perm
+            curOut == OutputDisplay.NOTIFICATION -> R.string.output_hint_notification
+            curOut == OutputDisplay.BOTH -> R.string.output_hint_both
+            curOut == OutputDisplay.NONE -> R.string.output_hint_none
+            else -> R.string.output_hint_bubble
+        })
+
+        if (muteAiVoiceSwitch.isChecked != prefs.muteAiVoice) {
+            muteAiVoiceSwitch.isChecked = prefs.muteAiVoice
+        }
+
         ttsBar.removeAllViews()
+        ttsBar.alpha = if (prefs.muteAiVoice) 0.45f else 1f
         listOf(
             "off" to getString(R.string.tts_off),
             "gemini_tts" to getString(R.string.tts_gemini),
@@ -1997,7 +2170,9 @@ class MainActivity : Activity() {
             })
         }
         ttsExtra.removeAllViews()
-        if (prefs.ttsMode == "system") {
+        if (prefs.muteAiVoice) {
+            ttsExtra.addView(mutedText(getString(R.string.tts_muted_note)), lp(top = 2, bottom = 4))
+        } else if (prefs.ttsMode == "system") {
             ttsExtra.addView(TextView(this).apply {
                 text = getString(R.string.link_offline_voice)
                 textSize = 12.5f
@@ -2005,6 +2180,38 @@ class MainActivity : Activity() {
                 setPaddingRelative(dp(2f), dp(4f), 0, dp(4f))
                 setOnClickListener {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://k2-fsa.github.io/sherpa/onnx/tts/apk-engine.html")))
+                }
+            })
+        }
+    }
+
+    private fun renderExperimentalMemory() {
+        memory24hRow.removeAllViews()
+        val count = ConversationMemory.countStored(filesDir)
+        if (!prefs.memory24hEnabled && count == 0) {
+            memory24hRow.visibility = View.GONE
+            return
+        }
+        memory24hRow.visibility = View.VISIBLE
+        memory24hRow.addView(TextView(this).apply {
+            text = if (count > 0) getString(R.string.memory_24h_saved_fmt, count) else getString(R.string.memory_24h_empty)
+            textSize = 12.5f
+            setTextColor(textMuted)
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        })
+        if (count > 0 || prefs.memory24hEnabled) {
+            memory24hRow.addView(TextView(this).apply {
+                text = getString(R.string.btn_clear_memory_24h)
+                textSize = 12.5f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(accentRed)
+                setPadding(dp(12f), dp(7f), dp(12f), dp(7f))
+                background = rounded((accentRed and 0xFFFFFF) or 0x1A000000, 12f)
+                setOnClickListener {
+                    AgentService.instance?.agent?.clearConversationMemory()
+                    ConversationMemory.clearStore(filesDir)
+                    Toast.makeText(this@MainActivity, getString(R.string.toast_memory_24h_cleared), Toast.LENGTH_SHORT).show()
+                    renderExperimentalMemory()
                 }
             })
         }
@@ -2667,6 +2874,7 @@ class MainActivity : Activity() {
         const val REQ_MIC_AND_START = 101
         const val REQ_SETUP_MIC = 102
         const val REQ_MEDIA_PROJECTION = 103
+        const val REQ_POST_NOTIF = 104
         const val STATE_SHOWING_SETTINGS = "showing_settings"
         const val STATE_SHOWING_ABOUT = "showing_about"
     }

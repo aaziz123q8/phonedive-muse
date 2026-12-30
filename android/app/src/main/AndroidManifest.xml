@@ -92,6 +92,9 @@
             </intent-filter>
         </service>
 
+        <!-- Assistant reply notification quick actions (Copy) -->
+        <receiver android:name=".ReplyActionReceiver" android:exported="false"/>
+
         <!-- Home Screen Widget -->
         <receiver android:name=".PhoneDiveWidget" android:exported="true" android:label="@string/app_name">
             <intent-filter>

@@ -140,7 +140,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         apps = Apps(this)
         projectionStream = MediaProjectionStream(this)
         voice = Voice(this, prefs, this)
-        wake = WakeWord(this) { onWakeWordDetected() }
+        wake = WakeWord(this, prefs) { onWakeWordDetected() }
         agent = Agent(this)
         instance = this
         onStateChanged?.invoke()
@@ -424,6 +424,13 @@ class AgentService : AccessibilityService(), Voice.Listener {
 
     /** Call after the provider, the Live model, or the microphone mode changes. It restarts the listening setup. */
     fun applySettings() {
+        if (prefs.muteAiVoice) {
+            voice.quiet()
+            agent.liveClient?.stopPlayback()
+        }
+        if (!OutputDisplay.showsBubble(prefs.outputDisplay)) {
+            overlay.hideAnswer()
+        }
         if (!sessionOn) return
         if (prefs.provider == "skydive" && projectionStream.isActive) {
             projectionStream.stop()
@@ -433,7 +440,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
         wake.stop()
         agent.warm()
         startSession(listenNow = false)
-        L.i(TAG, "settings applied (provider=${prefs.provider}, micMode=${prefs.micMode}, live model=${prefs.geminiLiveModel})")
+        L.i(TAG, "settings applied (provider=${prefs.provider}, micMode=${prefs.micMode}, wake='${prefs.effectiveWakeWord}', output=${prefs.outputDisplay}, muteAi=${prefs.muteAiVoice}, live model=${prefs.geminiLiveModel})")
     }
 
     /** Arms the offline "Hey Jarvis" detector when micMode == "wake" and the mic is otherwise idle. */

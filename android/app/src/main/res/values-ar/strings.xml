@@ -462,4 +462,40 @@
     <string name="about_license_body">جميع الحقوق محفوظة © 2026 عمر التميمي. مرخّص بموجب GNU GPLv3 مع شروط الإسناد في القسم 7(b). أي جهة تستخدم أو تعدّل أو تعيد توزيع هذا الكود أو التطبيق ملزمة بذكر عمر التميمي (omartamimi.com)، ووضع رابط github.com/tamtom/phonedive، وإبقاء شاشة «عن التطبيق» كما هي، ونشر كود أي نسخة معدّلة تحت GPLv3.</string>
     <string name="about_view_license">عرض الترخيص الكامل</string>
     <string name="about_back">رجوع</string>
+
+    <!-- Issue #2: Output Display, AI Voice Mute, Custom Wake Word & Experimental 24h Memory -->
+    <string name="notif_channel_replies">ردود المساعد</string>
+    <string name="notif_reply_title">PhoneDive</string>
+    <string name="overlay_mode_wake_custom_fmt">الوضع: %1$s</string>
+    <string name="overlay_chip_wake_custom">نداء</string>
+    <string name="mic_wake_custom_short">نداء</string>
+    <string name="mic_hint_wake_custom_fmt">كلمة التنبيه المخصصة: «%1$s» · يستمع محلياً عند التوفر</string>
+    <string name="mic_wake_about_fmt">قل «%1$s» للبدء.</string>
+    <string name="label_custom_wake_word">كلمة تنبيه مخصصة</string>
+    <string name="hint_custom_wake_word">الافتراضي: Hey Jarvis (أو اكتب أي عبارة)</string>
+    <string name="hint_custom_wake_word_desc">اتركه فارغاً لاستخدام «Hey Jarvis» محلياً. الكلمات المخصصة (عربي أو إنجليزي) تستخدم التعرف الصوتي للنظام.</string>
+    <string name="btn_reset">إعادة</string>
+    <string name="toast_wake_word_saved_fmt">تم ضبط كلمة التنبيه إلى «%1$s»</string>
+    <string name="toast_wake_word_reset">تمت الإعادة إلى «Hey Jarvis» المحلي</string>
+    <string name="label_output_display">طريقة عرض الردود</string>
+    <string name="output_bubble">فقاعة</string>
+    <string name="output_notification">إشعار</string>
+    <string name="output_both">الاثنان</string>
+    <string name="output_none">إيقاف</string>
+    <string name="output_hint_bubble">عرض الردود في نافذة المحادثة العائمة.</string>
+    <string name="output_hint_notification">إرسال الردود كإشعارات وإخفاء نافذة المحادثة العائمة.</string>
+    <string name="output_hint_both">عرض الردود في النافذة العائمة والإشعارات معاً.</string>
+    <string name="output_hint_none">إيقاف نافذة المحادثة العائمة وإشعارات الردود بالكامل.</string>
+    <string name="output_hint_notif_perm">اسمح بصلاحية الإشعارات حتى يتمكن PhoneDive من إظهار إشعارات الردود.</string>
+    <string name="switch_mute_ai_voice">إيقاف صوت الذكاء الاصطناعي (صامت)</string>
+    <string name="hint_mute_ai_voice">يكتم صوت المساعد بالكامل (القراءة الصوتية، الصوت المباشر، وتنبيهات التأكيد) حتى لا يتحدث تلقائياً.</string>
+    <string name="tts_muted_note">صوت الذكاء الاصطناعي مكتوم بالأعلى. أوقفه لإعادة تفعيل الردود الصوتية.</string>
+    <string name="section_experimental">تجريبي</string>
+    <string name="badge_experimental">تجريبي</string>
+    <string name="switch_memory_24h">ذاكرة سياقية لمدة 24 ساعة</string>
+    <string name="hint_memory_24h">متوقفة افتراضياً. تحفظ سياق المحادثة محلياً على جهازك لمدة 24 ساعة بين الجلسات ليتذكر المساعد طلباتك السابقة.</string>
+    <string name="memory_24h_saved_fmt">%1$d محادثات محفوظة (آخر 24 ساعة)</string>
+    <string name="memory_24h_empty">لا توجد محادثات محفوظة في آخر 24 ساعة</string>
+    <string name="btn_clear_memory_24h">مسح الذاكرة</string>
+    <string name="toast_memory_24h_cleared">تم مسح ذاكرة الـ 24 ساعة</string>
 </resources>

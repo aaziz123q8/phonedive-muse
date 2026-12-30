@@ -843,6 +843,7 @@ class OpenAIRealtimeClient(
     }
 
     private fun playPcm(bytes: ByteArray) {
+        if (svc.prefs.muteAiVoice) return
         val now = SystemClock.uptimeMillis()
         playbackEndsAt = maxOf(playbackEndsAt, now) + bytes.size / 48L
         playQueue.offer(bytes)

@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import kotlin.io.path.createTempDirectory
 
 class ConversationMemoryTest {
     private val now = 1_000_000_000L
@@ -33,6 +35,58 @@ class ConversationMemoryTest {
         val m = ConversationMemory()
         m.record(ConversationTurn("request", "App", "open", null, now))
         assertEquals("", m.promptBlock(now + ConversationMemory.MAX_AGE_MS + 1))
+    }
+
+    @Test
+    fun experimental24hPersistsAcrossSessionsAndExpiresAfterOneDay() {
+        val dir = createTempDirectory("pd-mem-test").toFile()
+        try {
+            val file = ConversationMemory.storeFile(dir)
+            var currentNow = now
+            val writer = ConversationMemory(storeFile = file, is24hEnabled = { true }, clock = { currentNow })
+            writer.record(ConversationTurn("book dentist", "Calendar", "created event", "Booked for 5pm", currentNow))
+            currentNow += 6 * 60 * 60_000L // +6h
+            writer.record(ConversationTurn("remind me", "Notes", "saved note", "Saved", currentNow))
+            assertTrue(file.exists())
+
+            // Simulate fresh app/service session 12h after first turn (still within 24h)
+            val at12h = now + 12 * 60 * 60_000L
+            val reader = ConversationMemory(storeFile = file, is24hEnabled = { true }, clock = { at12h })
+            val block = reader.promptBlock(at12h)
+            assertTrue(block.contains("book dentist"))
+            assertTrue(block.contains("[12h ago]"))
+            assertTrue(block.contains("remind me"))
+            assertEquals(2, ConversationMemory.countStored(dir, at12h))
+
+            // 25h after first turn (19h after second): first expired, second kept
+            val at25h = now + 25 * 60 * 60_000L
+            val afterExpiry = ConversationMemory(storeFile = file, is24hEnabled = { true }, clock = { at25h })
+            val block25 = afterExpiry.promptBlock(at25h)
+            assertFalse(block25.contains("book dentist"))
+            assertTrue(block25.contains("remind me"))
+
+            // Clearing removes both in-memory and disk store
+            afterExpiry.clear()
+            assertEquals(0, afterExpiry.size)
+            assertFalse(file.exists())
+            assertEquals(0, ConversationMemory.countStored(dir, at25h))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun disabled24hModeDoesNotWriteOrUseOldTurns() {
+        val dir = createTempDirectory("pd-mem-off-test").toFile()
+        try {
+            val file = ConversationMemory.storeFile(dir)
+            val m = ConversationMemory(storeFile = file, is24hEnabled = { false }, clock = { now })
+            m.record(ConversationTurn("quick check", "Settings", "opened", "Done", now))
+            assertFalse(file.exists())
+            assertEquals("", m.promptBlock(now + ConversationMemory.MAX_AGE_MS + 1000L))
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test

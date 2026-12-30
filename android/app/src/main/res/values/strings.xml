@@ -462,4 +462,40 @@
     <string name="about_license_body">Copyright © 2026 Omar Altamimi. Licensed under GNU GPLv3 with Section 7(b) attribution terms. Anyone using, modifying, or redistributing this code or app must credit Omar Altamimi (omartamimi.com), link to github.com/tamtom/phonedive, keep this About screen intact, and share derivative source code under GPLv3.</string>
     <string name="about_view_license">View full license</string>
     <string name="about_back">Back</string>
+
+    <!-- Issue #2: Output Display, AI Voice Mute, Custom Wake Word & Experimental 24h Memory -->
+    <string name="notif_channel_replies">Assistant replies</string>
+    <string name="notif_reply_title">PhoneDive</string>
+    <string name="overlay_mode_wake_custom_fmt">Mode: %1$s</string>
+    <string name="overlay_chip_wake_custom">Wake</string>
+    <string name="mic_wake_custom_short">Wake</string>
+    <string name="mic_hint_wake_custom_fmt">Custom wake word: “%1$s” · listens on-device when available</string>
+    <string name="mic_wake_about_fmt">Say “%1$s” to start.</string>
+    <string name="label_custom_wake_word">Custom wake word</string>
+    <string name="hint_custom_wake_word">Default: Hey Jarvis (or type any phrase)</string>
+    <string name="hint_custom_wake_word_desc">Leave blank for offline “Hey Jarvis”. Custom words (English or Arabic) use Android speech recognition.</string>
+    <string name="btn_reset">Reset</string>
+    <string name="toast_wake_word_saved_fmt">Wake word set to “%1$s”</string>
+    <string name="toast_wake_word_reset">Reset to offline “Hey Jarvis”</string>
+    <string name="label_output_display">Answer display</string>
+    <string name="output_bubble">Bubble</string>
+    <string name="output_notification">Notif</string>
+    <string name="output_both">Both</string>
+    <string name="output_none">Off</string>
+    <string name="output_hint_bubble">Show replies in the floating speech box.</string>
+    <string name="output_hint_notification">Send replies as notifications — floating speech box stays hidden.</string>
+    <string name="output_hint_both">Show replies in both the floating speech box and notifications.</string>
+    <string name="output_hint_none">Floating speech box and reply notifications are completely disabled.</string>
+    <string name="output_hint_notif_perm">Allow Notifications permission so PhoneDive can deliver reply notifications.</string>
+    <string name="switch_mute_ai_voice">Disable AI voice (Silent)</string>
+    <string name="hint_mute_ai_voice">Silences all automatic AI voice output across TTS, Live voice, and confirmation cues.</string>
+    <string name="tts_muted_note">AI voice is muted above. Turn it off to re-enable spoken replies.</string>
+    <string name="section_experimental">EXPERIMENTAL</string>
+    <string name="badge_experimental">Experimental</string>
+    <string name="switch_memory_24h">24-hour contextual memory</string>
+    <string name="hint_memory_24h">Off by default. Saves short-term conversation context locally on this device for 24 hours across sessions so the AI remembers earlier requests.</string>
+    <string name="memory_24h_saved_fmt">%1$d saved turns (last 24h)</string>
+    <string name="memory_24h_empty">No saved turns in the last 24h</string>
+    <string name="btn_clear_memory_24h">Clear memory</string>
+    <string name="toast_memory_24h_cleared">24-hour memory cleared</string>
 </resources>

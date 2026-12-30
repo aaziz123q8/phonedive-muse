@@ -76,7 +76,12 @@ class Agent(private val svc: AgentService) {
     @Volatile private var taskRunning = false
     private var pausedTaskText: String? = null
     private var lastTaskSummary: String = ""
-    private val conversation = ConversationMemory()
+    private val conversation = ConversationMemory(
+        storeFile = ConversationMemory.storeFile(svc.filesDir),
+        is24hEnabled = { prefs.memory24hEnabled },
+    )
+
+    fun clearConversationMemory() = conversation.clear()
 
     val busy get() = taskRunning && taskJob?.isActive == true
     val waiting get() = reply != null
@@ -596,6 +601,7 @@ class Agent(private val svc: AgentService) {
 
     private fun setSpokenQuiet(quiet: Boolean) {
         prefs.quietAfterActions = quiet
+        prefs.muteAiVoice = quiet
         if (quiet) {
             prefs.ttsMode = "off"
             svc.voice.quiet()
