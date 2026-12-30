@@ -630,3 +630,6 @@
 "about.license_title" = "الترخيص مفتوح المصدر (GNU GPLv3)";
 "about.license_body" = "جميع الحقوق محفوظة © 2026 عمر التميمي. مرخّص بموجب GNU GPLv3 مع شروط الإسناد في القسم 7(b). أي جهة تستخدم أو تعدّل أو تعيد توزيع هذا الكود أو التطبيق ملزمة بذكر عمر التميمي (omartamimi.com)، ووضع رابط github.com/tamtom/phonedive، وإبقاء شاشة «عن التطبيق» كما هي، ونشر كود أي نسخة معدّلة تحت GPLv3.";
 "about.view_license" = "عرض الترخيص الكامل";
+"follow_banner.title" = "من تطوير عمر التميمي";
+"follow_banner.desc" = "تابع @omartamimi.ai على إنستغرام لتحديثات PhoneDive وأدوات الذكاء الاصطناعي الجديدة.";
+"follow_banner.cta" = "تابع @omartamimi.ai";

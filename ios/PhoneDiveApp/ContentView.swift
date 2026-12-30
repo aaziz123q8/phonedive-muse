@@ -24,6 +24,7 @@ import UIKit
 struct ContentView: View {
     @Bindable var agent: PhoneDiveAgent
     @AppStorage("finishedPractice") private var finishedPractice = false
+    @AppStorage("dismissedFollowBanner") private var dismissedFollowBanner = false
     @State private var quickCommand = ""
     @State private var orbTurns = 0.0
     @FocusState private var commandFocused: Bool
@@ -118,6 +119,9 @@ struct ContentView: View {
                             }
                             if !agent.liveTranscript.isEmpty || agent.answerText != nil {
                                 transcriptAndAnswerCard
+                            }
+                            if !dismissedFollowBanner && !agent.sessionActive {
+                                followDeveloperBanner
                             }
                             if !agent.prefs.dismissedShortcutTip && !agent.sessionActive {
                                 shortcutTip
@@ -710,31 +714,91 @@ struct ContentView: View {
         }
     }
 
+    private var followDeveloperBanner: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 8) {
+                Text(t("follow_banner.title"))
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(textPrimary)
+                Spacer()
+                Button {
+                    dismissedFollowBanner = true
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(DivePalette.muted)
+                        .frame(width: 30, height: 30)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(t("update.later"))
+            }
+            Text(t("follow_banner.desc"))
+                .font(.footnote)
+                .foregroundStyle(textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                dismissedFollowBanner = true
+                if let url = URL(string: "https://www.instagram.com/omartamimi.ai/") {
+                    UIApplication.shared.open(url)
+                }
+            } label: {
+                Text(t("follow_banner.cta"))
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 11)
+                    .background(
+                        LinearGradient(
+                            colors: [Color(red: 0.882, green: 0.188, blue: 0.424), Color(red: 0.969, green: 0.467, blue: 0.216)],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        ),
+                        in: Capsule()
+                    )
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(16)
+        .diveCard(radius: 22)
+    }
+
     private var aboutSettingsRow: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle(t("section.about"))
-            NavigationLink {
-                aboutScreen
-                    .environment(\.layoutDirection, direction)
-            } label: {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(t("about.screen_title"))
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(textPrimary)
-                        Text(t("about.row_sub"))
-                            .font(.caption)
-                            .foregroundStyle(textMuted)
+            VStack(spacing: 0) {
+                NavigationLink {
+                    aboutScreen
+                        .environment(\.layoutDirection, direction)
+                } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(t("about.screen_title"))
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(textPrimary)
+                            Text(t("about.row_sub"))
+                                .font(.caption)
+                                .foregroundStyle(textMuted)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.forward")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(DivePalette.muted)
                     }
-                    Spacer()
-                    Image(systemName: "chevron.forward")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(DivePalette.muted)
+                    .padding(.vertical, 12)
+                    .contentShape(Rectangle())
                 }
-                .padding(16)
-                .diveCard(radius: 22)
+                .buttonStyle(.plain)
+                Divider().overlay(strokeSubtle)
+                aboutLinkRow(title: t("about.instagram"), subtitle: "@omartamimi.ai", url: "https://www.instagram.com/omartamimi.ai/")
+                Divider().overlay(strokeSubtle)
+                aboutLinkRow(title: t("about.website"), subtitle: "omartamimi.com", url: "https://omartamimi.com")
+                Divider().overlay(strokeSubtle)
+                aboutLinkRow(title: t("about.github"), subtitle: "github.com/tamtom/phonedive", url: "https://github.com/tamtom/phonedive")
             }
-            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 4)
+            .diveCard(radius: 22)
         }
     }
 
@@ -777,7 +841,7 @@ struct ContentView: View {
                             Divider().overlay(strokeSubtle)
                             aboutLinkRow(title: t("about.github"), subtitle: "github.com/tamtom/phonedive", url: "https://github.com/tamtom/phonedive")
                             Divider().overlay(strokeSubtle)
-                            aboutLinkRow(title: t("about.instagram"), subtitle: "@omartamimi.ai", url: "https://instagram.com/omartamimi.ai")
+                            aboutLinkRow(title: t("about.instagram"), subtitle: "@omartamimi.ai", url: "https://www.instagram.com/omartamimi.ai/")
                         }
                         .padding(.horizontal, 16)
                         .diveCard(radius: 22)

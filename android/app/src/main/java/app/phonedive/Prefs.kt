@@ -171,6 +171,7 @@ class Prefs(context: Context) {
     var screenshotConsent: Boolean get() = bool("screenshot_consent", false); set(v) = put("screenshot_consent", v)
     var dismissedShortcutTip: Boolean get() = bool("dismissed_shortcut_tip", false); set(v) = put("dismissed_shortcut_tip", v)
     var dismissedBatteryTip: Boolean get() = bool("dismissed_battery_tip", false); set(v) = put("dismissed_battery_tip", v)
+    var dismissedFollowBanner: Boolean get() = bool("dismissed_follow_banner", false); set(v) = put("dismissed_follow_banner", v)
     var updateCheckedAt: Long get() = long("update_checked_at", 0L); set(v) = put("update_checked_at", v)
     var latestVersion: String get() = str("latest_version", ""); set(v) = put("latest_version", v)
     /** The version that the user chose to install later. */

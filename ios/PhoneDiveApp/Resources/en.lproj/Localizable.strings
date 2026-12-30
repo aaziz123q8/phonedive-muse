@@ -630,3 +630,6 @@
 "about.license_title" = "Open-Source License (GNU GPLv3)";
 "about.license_body" = "Copyright © 2026 Omar Altamimi. Licensed under GNU GPLv3 with Section 7(b) attribution terms. Anyone using, modifying, or redistributing this code or app must credit Omar Altamimi (omartamimi.com), link to github.com/tamtom/phonedive, keep this About screen intact, and share derivative source code under GPLv3.";
 "about.view_license" = "View full license";
+"follow_banner.title" = "Built by Omar Altamimi";
+"follow_banner.desc" = "Follow @omartamimi.ai on Instagram for PhoneDive updates and new AI tools.";
+"follow_banner.cta" = "Follow @omartamimi.ai";

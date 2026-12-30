@@ -108,6 +108,7 @@ class MainActivity : Activity() {
     }
     private var backCallbackRegistered = false
     private lateinit var shortcutTipBox: LinearLayout
+    private lateinit var followBannerBox: LinearLayout
     private lateinit var startButton: Button
     private lateinit var permList: LinearLayout
     private lateinit var optionalPermList: LinearLayout
@@ -321,6 +322,10 @@ class MainActivity : Activity() {
         // Actionable Coded Session Fault Card (PD-60..PD-65)
         faultCardBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         cockpitMain.addView(faultCardBox, lp(bottom = 14))
+
+        // One-time banner to follow the developer on Instagram
+        followBannerBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE; clipChildren = false; clipToPadding = false }
+        cockpitMain.addView(followBannerBox, lp())
 
         // Slim one-time tip: adds the Quick Settings tile
         shortcutTipBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
@@ -712,11 +717,12 @@ class MainActivity : Activity() {
         settingsPage.addView(expCard)
 
         settingsPage.addView(sectionLabel(getString(R.string.section_about)), lp(top = 18, bottom = 8))
-        val aboutRowCard = card().apply {
-            setOnClickListener { setAboutVisible(true) }
-            val row = LinearLayout(this@MainActivity).apply {
+        val aboutCard = card().apply {
+            val aboutRow = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(4f), 0, dp(10f))
+                setOnClickListener { setAboutVisible(true) }
             }
             val texts = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
             texts.addView(TextView(this@MainActivity).apply {
@@ -730,16 +736,51 @@ class MainActivity : Activity() {
                 textSize = 12.5f
                 setTextColor(textMuted)
             }, lp(top = 2))
-            row.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(TextView(this@MainActivity).apply {
+            aboutRow.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
+            aboutRow.addView(TextView(this@MainActivity).apply {
                 text = if (isRtl) "‹" else "›"
                 textSize = 20f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(textHint)
             })
-            addView(row)
+            addView(aboutRow)
+
+            val settingsSocials = listOf(
+                Triple(getString(R.string.about_instagram), "@omartamimi.ai", INSTAGRAM_URL),
+                Triple(getString(R.string.about_website), "omartamimi.com", "https://omartamimi.com"),
+                Triple(getString(R.string.about_github), "github.com/tamtom/phonedive", "https://github.com/tamtom/phonedive"),
+            )
+            settingsSocials.forEach { (label, subtitle, url) ->
+                addView(View(this@MainActivity).apply { setBackgroundColor(strokeSubtle) }, LinearLayout.LayoutParams(-1, 1))
+                val sRow = LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(10f), 0, dp(10f))
+                    setOnClickListener { openExternalUrl(url) }
+                }
+                val col = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+                col.addView(TextView(this@MainActivity).apply {
+                    text = label
+                    textSize = 14f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(textPrimary)
+                })
+                col.addView(TextView(this@MainActivity).apply {
+                    text = subtitle
+                    textSize = 12.5f
+                    setTextColor(accentBlueDeep)
+                }, lp(top = 1))
+                sRow.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
+                sRow.addView(TextView(this@MainActivity).apply {
+                    text = "↗"
+                    textSize = 14f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(textHint)
+                })
+                addView(sRow)
+            }
         }
-        settingsPage.addView(aboutRowCard, lp(bottom = 14))
+        settingsPage.addView(aboutCard, lp(bottom = 14))
         settingsPage.addView(setupLink(getString(R.string.update_check, BuildConfig.VERSION_NAME)) { checkForUpdate(asked = true) }, lp(top = 4))
         root.addView(settingsPage)
 
@@ -806,7 +847,7 @@ class MainActivity : Activity() {
             Triple(getString(R.string.about_website), "omartamimi.com", "https://omartamimi.com"),
             Triple(getString(R.string.about_guide), "omartamimi.com/tools/phonedive", "https://omartamimi.com/tools/phonedive/"),
             Triple(getString(R.string.about_github), "github.com/tamtom/phonedive", "https://github.com/tamtom/phonedive"),
-            Triple(getString(R.string.about_instagram), "@omartamimi.ai", "https://instagram.com/omartamimi.ai"),
+            Triple(getString(R.string.about_instagram), "@omartamimi.ai", INSTAGRAM_URL),
         )
         links.forEachIndexed { idx, (label, subtitle, url) ->
             val row = LinearLayout(this).apply {
@@ -1122,6 +1163,7 @@ class MainActivity : Activity() {
         cockpitMain.visibility = if (homeReady) View.VISIBLE else View.GONE
         dock.visibility = if (homeReady && !showingSettings) View.VISIBLE else View.GONE
         renderFaultCard()
+        renderFollowBanner(on)
         renderShortcutTip(access, mic)
         renderSuggestions()
         privacyLine.text = getString(R.string.privacy_short_fmt, Assistants.provider(prefs.provider).title)
@@ -1502,6 +1544,61 @@ class MainActivity : Activity() {
         setTypeface(typeface, Typeface.BOLD); setTextColor(accentBlueDeep)
         setPadding(dp(8f), dp(9f), dp(8f), dp(9f))
         setOnClickListener { onClick() }
+    }
+
+    private fun openExternalUrl(url: String) {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
+
+    private fun renderFollowBanner(sessionActive: Boolean) {
+        followBannerBox.removeAllViews()
+        if (sessionActive || prefs.dismissedFollowBanner) {
+            followBannerBox.visibility = View.GONE
+            return
+        }
+        followBannerBox.visibility = View.VISIBLE
+        val banner = card().apply {
+            val header = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            header.addView(TextView(this@MainActivity).apply {
+                text = getString(R.string.follow_banner_title)
+                textSize = 15f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(textPrimary)
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            header.addView(iconView(R.drawable.ic_close, textHint).apply {
+                contentDescription = getString(R.string.btn_not_now)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
+                setOnClickListener {
+                    prefs.dismissedFollowBanner = true
+                    renderFollowBanner(sessionActive)
+                }
+            }, LinearLayout.LayoutParams(dp(38f), dp(38f)))
+            addView(header)
+            addView(setupDetail(getString(R.string.follow_banner_desc)), lp(top = 2, bottom = 12))
+            val followBtn = Button(this@MainActivity).apply {
+                text = getString(R.string.follow_banner_cta)
+                isAllCaps = false
+                textSize = 14.5f
+                setTextColor(Color.WHITE)
+                setTypeface(typeface, Typeface.BOLD)
+                gravity = Gravity.CENTER
+                minHeight = dp(44f)
+                background = diveGradientPill(d, 0xFFE1306C.toInt(), 0xFFF77737.toInt(), 999f)
+                applySkyElevation(3f, 0x45E1306C)
+                setPadding(dp(18f), dp(10f), dp(18f), dp(10f))
+                setOnClickListener {
+                    prefs.dismissedFollowBanner = true
+                    renderFollowBanner(sessionActive)
+                    openExternalUrl(INSTAGRAM_URL)
+                }
+            }
+            addView(followBtn, lp())
+        }
+        followBannerBox.addView(banner, lp(bottom = 12))
     }
 
     private fun renderShortcutTip(access: Boolean, mic: Boolean) {
@@ -2877,5 +2974,6 @@ class MainActivity : Activity() {
         const val REQ_POST_NOTIF = 104
         const val STATE_SHOWING_SETTINGS = "showing_settings"
         const val STATE_SHOWING_ABOUT = "showing_about"
+        const val INSTAGRAM_URL = "https://www.instagram.com/omartamimi.ai/"
     }
 }

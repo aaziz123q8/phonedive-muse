@@ -498,4 +498,9 @@
     <string name="memory_24h_empty">No saved turns in the last 24h</string>
     <string name="btn_clear_memory_24h">Clear memory</string>
     <string name="toast_memory_24h_cleared">24-hour memory cleared</string>
+
+    <!-- One-time Follow Developer Banner -->
+    <string name="follow_banner_title">Built by Omar Altamimi</string>
+    <string name="follow_banner_desc">Follow @omartamimi.ai on Instagram for PhoneDive updates and new AI tools.</string>
+    <string name="follow_banner_cta">Follow @omartamimi.ai</string>
 </resources>

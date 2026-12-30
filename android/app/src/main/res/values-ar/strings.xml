@@ -498,4 +498,9 @@
     <string name="memory_24h_empty">لا توجد محادثات محفوظة في آخر 24 ساعة</string>
     <string name="btn_clear_memory_24h">مسح الذاكرة</string>
     <string name="toast_memory_24h_cleared">تم مسح ذاكرة الـ 24 ساعة</string>
+
+    <!-- One-time Follow Developer Banner -->
+    <string name="follow_banner_title">من تطوير عمر التميمي</string>
+    <string name="follow_banner_desc">تابع @omartamimi.ai على إنستغرام لتحديثات PhoneDive وأدوات الذكاء الاصطناعي الجديدة.</string>
+    <string name="follow_banner_cta">تابع @omartamimi.ai</string>
 </resources>
