@@ -28,7 +28,7 @@ class Prefs(context: Context) {
     private fun put(name: String, value: Long) = sp.edit().putLong(name, value).apply()
 
     // ---- Active AI Provider ----
-    // "skydive" | "gemini_live" | "openai_realtime" | "openrouter" | "chatgpt" | "deepseek" | "gemini_flash" | "claude"
+    // "skydive" | "gemini_live" | "openai_realtime" | "openrouter" | "chatgpt" | "deepseek" | "gemini_flash" | "meta" | "claude"
     var provider: String
         get() = sp.getString("provider", null) ?: if (!geminiKey.isNullOrBlank()) "gemini_live" else "deepseek"
         set(v) = put("provider", v)
@@ -79,6 +79,7 @@ class Prefs(context: Context) {
     }
     var chatGptModelsCache: String get() = str("chatgpt_models_cache", ""); set(v) = put("chatgpt_models_cache", v)
     var deepseekModel: String get() = str("deepseek_model", "deepseek-flash"); set(v) = put("deepseek_model", v)
+    var metaModel: String get() = str("meta_model", MetaMuse.SPARK); set(v) = put("meta_model", v)
     var openrouterModel: String get() = str("openrouter_model", OpenRouterCatalog.DEFAULT_MODEL); set(v) = put("openrouter_model", v)
     var openrouterBackupModel: String get() = str("openrouter_backup_model", ""); set(v) = put("openrouter_backup_model", v)
     var openrouterModelsJson: String get() = str("openrouter_models_json", ""); set(v) = put("openrouter_models_json", v)
@@ -204,6 +205,7 @@ class Prefs(context: Context) {
             "openrouter" -> !openrouterKey.isNullOrBlank()
             "chatgpt" -> chatGptSignedIn
             "deepseek" -> !deepseekKey.isNullOrBlank()
+            "meta" -> !metaKey.isNullOrBlank()
             "claude" -> bridgeUrl.isNotBlank()
             else -> true
         }
@@ -215,6 +217,7 @@ class Prefs(context: Context) {
         "openrouter" -> !openrouterKey.isNullOrBlank()
         "chatgpt" -> chatGptSignedIn
         "deepseek" -> !deepseekKey.isNullOrBlank()
+        "meta" -> !metaKey.isNullOrBlank()
         "claude" -> bridgeUrl.isNotBlank()
         else -> false
     }
@@ -227,6 +230,7 @@ class Prefs(context: Context) {
         get() = getSecret("gmk") ?: BuildConfig.SEED_GEMINI_KEY.takeIf { it.isNotBlank() }?.also { setSecret("gmk", it) }
         set(v) = setSecret("gmk", v)
     var openaiKey: String? get() = getSecret("oak"); set(v) = setSecret("oak", v)
+    var metaKey: String? get() = getSecret("mtk"); set(v) = setSecret("mtk", v)
     var openrouterKey: String? get() = getSecret("ork"); set(v) = setSecret("ork", v)
     var chatGptAccessToken: String? get() = getSecret("cg_at"); set(v) = setSecret("cg_at", v)
     var chatGptRefreshToken: String? get() = getSecret("cg_rt"); set(v) = setSecret("cg_rt", v)

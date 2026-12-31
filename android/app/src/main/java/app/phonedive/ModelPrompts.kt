@@ -8,6 +8,7 @@ enum class ModelPromptProfile(val id: String) {
     CHATGPT("chatgpt"),
     DEEPSEEK("deepseek"),
     GEMINI_FLASH("gemini_flash"),
+    META("meta"),
     CLAUDE("claude");
 
     val isLive: Boolean get() = this == GEMINI_LIVE || this == OPENAI_REALTIME
@@ -37,6 +38,7 @@ object ModelPrompts {
             ModelPromptProfile.OPENAI_REALTIME -> openaiRealtimePrompt(normalized, quietAfterActions, yoloMode)
             ModelPromptProfile.OPENROUTER -> chatGptPrompt(normalized, yoloMode)
             ModelPromptProfile.CHATGPT -> chatGptPrompt(normalized, yoloMode)
+            ModelPromptProfile.META -> chatGptPrompt(normalized, yoloMode)
             ModelPromptProfile.DEEPSEEK -> deepSeekPrompt(normalized, yoloMode)
             ModelPromptProfile.GEMINI_FLASH -> geminiFlashPrompt(normalized, yoloMode)
             ModelPromptProfile.CLAUDE -> claudePrompt(normalized, yoloMode)

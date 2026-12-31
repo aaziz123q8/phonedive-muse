@@ -9,6 +9,8 @@ PhoneDive is licensed under the **GNU General Public License v3.0 (GPL-3.0)** wi
 2. Keep the in-app **About** screen attribution intact in any redistributed app build.
 3. Release any distributed derivative works under **GNU GPLv3** with complete corresponding source code.
 
+**This copy is a modified version (2026-12-31).** It adds Meta Muse as an AI provider, uses the package name `app.phonedive.muse`, and turns off the automatic update check. It is not made or supported by Omar Altamimi.
+
 ---
 
 ## Upstream & Third-Party Notices

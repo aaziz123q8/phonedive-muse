@@ -1359,6 +1359,16 @@ class MainActivity : Activity() {
                     }, lp(top = 4, bottom = 8))
                 }
                 if (showMoreAi) {
+                    addView(setupDetail(getString(R.string.about_meta)), lp(top = 6, bottom = 6))
+                    val metaField = cleanInput(getString(R.string.hint_meta_key), "", secret = true)
+                    addView(keySaveRow(metaField, getString(R.string.btn_save)) {
+                        metaField.text.toString().trim().takeIf { it.isNotEmpty() }?.let {
+                            prefs.metaKey = it
+                            Assistants.activate(prefs, "meta")
+                            refresh()
+                        }
+                    }, lp(bottom = 4))
+                    addView(setupLink(getString(R.string.link_get_meta_key)) { openExternalUrl(MetaMuse.KEYS_URL) }, lp(bottom = 8))
                     addView(aiChoice("chatgpt", getString(R.string.setup_ai_single), getString(R.string.setup_ai_single_about)) {
                         signInForSetup(R.string.toast_opening_chatgpt, "chatgpt") { chatGptAuth.signIn(this@MainActivity) }
                     })
@@ -1488,7 +1498,7 @@ class MainActivity : Activity() {
     /** Asks GitHub for the newest version at most twice a day, or at once when the user asks. */
     private fun checkForUpdate(asked: Boolean = false) {
         val now = System.currentTimeMillis()
-        if (!asked && now - prefs.updateCheckedAt < Updates.CHECK_EVERY_MS) return
+        if (!asked) return // The original project's APK cannot update this modified build.
         scope.launch {
             val latest = Updates.latest()
             if (latest != null) {
@@ -1889,6 +1899,7 @@ class MainActivity : Activity() {
             Triple("openai_realtime", "OpenAI Realtime", getString(if (prefs.openaiKey != null) R.string.provider_tag_voice_vision else R.string.provider_tag_api_key)),
             Triple("openrouter", "OpenRouter", getString(if (prefs.openrouterKey != null) R.string.provider_tag_ready else R.string.provider_tag_100_models)),
             Triple("chatgpt", "ChatGPT", getString(if (prefs.chatGptSignedIn) R.string.provider_tag_connected else R.string.provider_tag_your_plan)),
+            Triple("meta", "Meta Muse", getString(if (prefs.metaKey != null) R.string.provider_tag_ready else R.string.provider_tag_api_key)),
             Triple("deepseek", "DeepSeek Flash", getString(if (prefs.deepseekKey != null) R.string.provider_tag_ready else R.string.provider_tag_api_key)),
             Triple("gemini_flash", "Gemini 3.8 Flash", getString(R.string.provider_tag_free_api)),
             Triple("claude", "Claude", getString(R.string.provider_tag_local_bridge)),
@@ -2097,6 +2108,30 @@ class MainActivity : Activity() {
                     }
                 })
                 if (prefs.provider == "gemini_flash") addThinkingPicker()
+            }
+            "meta" -> {
+                providerConfig.addView(pickerField(Assistants.displayName("meta", prefs.metaModel)) {
+                    val models = Assistants.models(prefs, "meta")
+                    AlertDialog.Builder(this, dialogTheme)
+                        .setTitle("Meta Muse")
+                        .setSingleChoiceItems(models.map { it.name }.toTypedArray(), models.indexOfFirst { it.id == prefs.metaModel }) { d, which ->
+                            d.dismiss()
+                            prefs.metaModel = models[which].id
+                            AgentService.instance?.applySettings()
+                            refresh()
+                        }
+                        .setNegativeButton(getString(R.string.btn_cancel), null)
+                        .show()
+                }, lp(bottom = 8))
+                val key = cleanInput(getString(if (prefs.metaKey != null) R.string.hint_key_saved_update else R.string.hint_meta_key), "", secret = true)
+                providerConfig.addView(keySaveRow(key, getString(R.string.btn_save)) {
+                    key.text.toString().trim().takeIf { it.isNotEmpty() }?.let {
+                        prefs.metaKey = it; key.setText(""); key.hint = getString(R.string.hint_key_saved)
+                        Toast.makeText(this, getString(R.string.toast_meta_key_saved), Toast.LENGTH_SHORT).show()
+                    }
+                })
+                providerConfig.addView(setupLink(getString(R.string.link_get_meta_key)) { openExternalUrl(MetaMuse.KEYS_URL) }, lp(top = 4))
+                addThinkingPicker()
             }
             "deepseek" -> {
                 val key = cleanInput(getString(if (prefs.deepseekKey != null) R.string.hint_key_saved_update else R.string.hint_deepseek_key), "", secret = true)
@@ -2720,6 +2755,7 @@ class MainActivity : Activity() {
             "openrouter" to "OpenRouter",
             "gemini_flash" to "Gemini Flash",
             "deepseek" to "DeepSeek",
+            "meta" to "Meta Muse",
             "chatgpt" to "ChatGPT",
             "claude" to "Claude",
         )

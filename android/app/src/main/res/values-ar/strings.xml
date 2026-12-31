@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">PhoneDive</string>
-    <string name="service_name">تحكم PhoneDive</string>
+    <string name="app_name">PhoneDive Muse</string>
+    <string name="service_name">تحكم PhoneDive Muse</string>
     <string name="service_description">يسمح لتطبيق PhoneDive بقراءة الشاشة والتقاط نوافذ التطبيقات والنقر والسحب والتمرير والكتابة عندما تطلب ذلك. لا يعمل شيء حتى تقوم بتشغيل PhoneDive.</string>
     <string name="notif_service_name">ذاكرة PhoneDive</string>
     <string name="text_action_label">اسأل PhoneDive</string>
@@ -503,4 +503,9 @@
     <string name="follow_banner_title">من تطوير عمر التميمي</string>
     <string name="follow_banner_desc">تابع @omartamimi.ai على إنستغرام لتحديثات PhoneDive وأدوات الذكاء الاصطناعي الجديدة.</string>
     <string name="follow_banner_cta">تابع @omartamimi.ai</string>
+    <string name="hint_meta_key">مفتاح Meta Model API</string>
+    <string name="toast_meta_key_saved">تم حفظ مفتاح Meta</string>
+    <string name="link_get_meta_key">احصل على مفتاح Meta ↗</string>
+    <string name="err_add_meta_key">أضف مفتاح Meta Model API في الإعدادات.</string>
+    <string name="about_meta">نموذج ميوز من Meta بمفتاح مدفوع من Meta Model API. هذا ليس حسابك في تطبيق ميوز.</string>
 </resources>

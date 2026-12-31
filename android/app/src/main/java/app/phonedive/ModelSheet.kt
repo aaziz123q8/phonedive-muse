@@ -345,7 +345,7 @@ class ModelSheet(
                 menu(efforts.map { it to effortName(it) }, prefs.chatGptEffectiveEffort(model)) { prefs.setChatGptEffort(model, it) }
             }
             "claude" -> menu(listOf("low", "medium", "high").map { it to effortName(it) }, prefs.claudeEffort) { prefs.claudeEffort = it }
-            "deepseek", "gemini_flash", "openrouter" -> menu(
+            "deepseek", "gemini_flash", "openrouter", "meta" -> menu(
                 listOf("auto" to str(R.string.thinking_auto), "off" to str(R.string.thinking_off), "low" to str(R.string.thinking_low)),
                 prefs.thinkingMode,
             ) { prefs.thinkingMode = it }
@@ -393,6 +393,7 @@ class ModelSheet(
             "openai_realtime" -> R.string.hint_openai_key
             "openrouter" -> R.string.hint_openrouter_key
             "deepseek" -> R.string.hint_deepseek_key
+            "meta" -> R.string.hint_meta_key
             else -> R.string.hint_gemini_key
         }
         val field = EditText(activity).apply {
@@ -413,6 +414,7 @@ class ModelSheet(
                 "openai_realtime" -> prefs.openaiKey = key
                 "openrouter" -> prefs.openrouterKey = key
                 "deepseek" -> prefs.deepseekKey = key
+                "meta" -> prefs.metaKey = key
                 else -> prefs.geminiKey = key
             }
             onChanged()
@@ -455,6 +457,7 @@ class ModelSheet(
             "chatgpt" to R.string.about_chatgpt,
             "gemini_flash" to R.string.about_gemini_flash,
             "deepseek" to R.string.about_deepseek,
+            "meta" to R.string.about_meta,
             "openrouter" to R.string.about_openrouter,
             "claude" to R.string.about_claude,
         )
